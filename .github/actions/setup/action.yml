@@ -9,6 +9,9 @@ inputs:
     description: "the rust cache key suffix"
     required: false
     default: ""
+  toolchain:
+    description: Rust toolchain for this build
+    default: stable
   target:
     description: "the rust target to build"
     required: false
@@ -20,12 +23,11 @@ runs:
     - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
       id: toolchain
       with:
-        # Zig 0.11 rejects Rust 1.101's -mfix-cortex-a53-843419 on the Node.js ARM64 musl target.
-        toolchain: ${{ inputs.target == 'aarch64-unknown-linux-musl' && '1.100.1' || 'stable' }}
+        toolchain: ${{ inputs.toolchain }}
         targets: ${{ inputs.target }}
 
-    - name: Override rust-toolchain.toml for the ARM64 musl binding
-      if: inputs.target == 'aarch64-unknown-linux-musl'
+    - name: Override rust-toolchain.toml for versioned builds
+      if: inputs.toolchain != 'stable'
       shell: bash
       run: echo "RUSTUP_TOOLCHAIN=${{ steps.toolchain.outputs.name }}" >> "$GITHUB_ENV"
 
